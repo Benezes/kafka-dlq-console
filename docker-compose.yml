@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dlqconsole}
+      POSTGRES_USER: ${POSTGRES_USER:-dlqconsole}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dlqconsole}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dlqconsole} -d ${POSTGRES_DB:-dlqconsole}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  console:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-to-a-long-random-string}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,console}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-dlqconsole}
+      POSTGRES_USER: ${POSTGRES_USER:-dlqconsole}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dlqconsole}
+      DLQ_CONSOLE_ENCRYPTION_KEY: ${DLQ_CONSOLE_ENCRYPTION_KEY:-community-local-encryption-key-change-me}
+      DLQ_CONSOLE_ADMIN_USERNAME: ${DLQ_CONSOLE_ADMIN_USERNAME:-admin}
+      DLQ_CONSOLE_ADMIN_PASSWORD: ${DLQ_CONSOLE_ADMIN_PASSWORD:-ChangeMeNow!123}
+      DLQ_CONSOLE_LICENSE_KEY: ${DLQ_CONSOLE_LICENSE_KEY:-}
+      DLQ_CONSOLE_REPLAY_RATE_PER_SEC: ${DLQ_CONSOLE_REPLAY_RATE_PER_SEC:-10}
+      DLQ_CONSOLE_NEWER_STATE_MAX_MESSAGES: ${DLQ_CONSOLE_NEWER_STATE_MAX_MESSAGES:-50000}
+      DLQ_CONSOLE_NEWER_STATE_TIMEOUT_SEC: ${DLQ_CONSOLE_NEWER_STATE_TIMEOUT_SEC:-10}
+      DLQ_CONSOLE_MAX_GROUP_REPAIR: ${DLQ_CONSOLE_MAX_GROUP_REPAIR:-1000}
+    volumes:
+      - console_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redpanda:
+    image: redpandadata/redpanda:v24.3.6
+    profiles: ["qa"]
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 512M
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+  console_data:

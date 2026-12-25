@@ -1,0 +1,23 @@
+services:
+  console:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-to-a-long-random-string}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,console
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      DLQ_CONSOLE_ENCRYPTION_KEY: ${DLQ_CONSOLE_ENCRYPTION_KEY:-community-local-encryption-key-change-me}
+      DLQ_CONSOLE_ADMIN_USERNAME: admin
+      DLQ_CONSOLE_ADMIN_PASSWORD: ${DLQ_CONSOLE_ADMIN_PASSWORD:-ChangeMeNow!123}
+      SQLITE_PATH: /data/db.sqlite3
+      DLQ_CONSOLE_NEWER_STATE_MAX_MESSAGES: ${DLQ_CONSOLE_NEWER_STATE_MAX_MESSAGES:-50000}
+      DLQ_CONSOLE_NEWER_STATE_TIMEOUT_SEC: ${DLQ_CONSOLE_NEWER_STATE_TIMEOUT_SEC:-10}
+      DLQ_CONSOLE_MAX_GROUP_REPAIR: ${DLQ_CONSOLE_MAX_GROUP_REPAIR:-1000}
+    volumes:
+      - console_data:/data
+    restart: unless-stopped
+
+volumes:
+  console_data:
