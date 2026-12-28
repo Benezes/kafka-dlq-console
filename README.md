@@ -44,7 +44,7 @@ Runtime pieces:
 
 ## Quick start
 
-Local trial with the published image. This uses SQLite and is meant for a local trial:
+Local trial with the published image (SQLite):
 
 ```bash
 docker run -p 8080:8080 ghcr.io/benezes/kafka-dlq-console:latest
