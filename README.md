@@ -44,12 +44,26 @@ Runtime pieces:
 
 ## Quick start
 
+Local trial with the published image. This uses SQLite and is meant for a local trial:
+
+```bash
+docker run -p 8080:8080 ghcr.io/benezes/kafka-dlq-console:latest
+```
+
+Open `http://localhost:8080` and sign in with `admin` / `ChangeMeNow!123`. Change the admin password, Django secret, database password, and `DLQ_CONSOLE_ENCRYPTION_KEY` before any shared environment.
+
+Postgres with the published image:
+
+```bash
+docker compose -f docker-compose.quickstart.yml up
+```
+
+Build from source:
+
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
-
-Open `http://localhost:8080` and sign in with `admin` / `ChangeMeNow!123`. Change the admin password, Django secret, database password, and `DLQ_CONSOLE_ENCRYPTION_KEY` before any shared environment.
 
 SQLite fallback for a single-node trial:
 
